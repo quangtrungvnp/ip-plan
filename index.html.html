@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IP Planning - VNPT Media</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ========== SIDEBAR ========== -->
+<div id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">🌐</div>
+    <div>
+      <h2 id="app-name">IP Planning Portal</h2>
+      <p id="app-sub">VNPT Media Network</p>
+    </div>
+  </div>
+
+  <div class="nav-section-title">Tổng Quan</div>
+  <div class="nav-item active" onclick="showPage('dashboard',this,'Dashboard','Tổng Quan')">
+    <span class="nav-icon">🏠</span> Dashboard
+  </div>
+  <div class="nav-item" onclick="showPage('alerts',this,'Cảnh báo & Sự cố','Tổng Quan')">
+    <span class="nav-icon">⚠️</span> Cảnh báo & Sự cố
+    <span style="margin-left:auto;background:#e74c3c;color:#fff;border-radius:10px;padding:1px 7px;font-size:10px;font-weight:700;">2</span>
+  </div>
+
+  <hr class="nav-divider">
+  <div class="nav-section-title">Thông Tin Chung</div>
+  <div class="nav-item" onclick="showPage('catalog',this,'Danh mục hệ thống','Thông Tin Chung')">
+    <span class="nav-icon">⚙️</span> Danh mục hệ thống
+  </div>
+
+  <hr class="nav-divider">
+  <div class="nav-section-title">Địa Chỉ IP Public</div>
+  <!-- Danh sách IP được inject bởi app.js từ CONFIG.IP_RANGES -->
+  <div id="nav-ip-list"></div>
+
+  <hr class="nav-divider">
+  <div class="sidebar-footer" id="sidebar-footer">Cập nhật: 30/12/2026</div>
+</div>
+
+<!-- ========== MAIN ========== -->
+<div id="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="breadcrumb" id="breadcrumb">Tổng Quan</div>
+      <h1 id="page-title">🏠 Dashboard</h1>
+    </div>
+    <div class="topbar-right">
+      <span class="sync-status sync-loading" id="sync-status">⏳ Đang kết nối...</span>
+      <div class="search-wrap">
+        <span style="color:#aaa;font-size:13px;">🔍</span>
+        <input type="text" id="gsearch" placeholder="Tìm IP, dịch vụ, đơn vị...">
+      </div>
+    </div>
+  </div>
+
+  <div class="content-area">
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page active">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="s-icon">🌐</div><div class="s-label">Tổng dải /24</div><div class="s-value">6</div><div class="s-sub">6 × 256 = 1536 địa chỉ</div></div>
+        <div class="stat-card green"><div class="s-icon">✅</div><div class="s-label">Đã cấp phát</div><div class="s-value" id="dash-used">—</div><div class="s-sub">IP đang sử dụng</div></div>
+        <div class="stat-card orange"><div class="s-icon">🔒</div><div class="s-label">Dự phòng</div><div class="s-value" id="dash-reserved">—</div><div class="s-sub">IP reserved/gateway</div></div>
+        <div class="stat-card red"><div class="s-icon">⚠️</div><div class="s-label">Sự cố</div><div class="s-value">2</div><div class="s-sub">Loop · Packet Loss</div></div>
+      </div>
+      <div class="alert alert-danger"><span>🔴</span><div><strong>Loop mạng:</strong> VLAN 1317 — Interface <strong>ae55.8129</strong> và <strong>ae55.8214</strong> đã bị disable.</div></div>
+      <div class="alert alert-warn"><span>⚠️</span><div><strong>Packet Loss:</strong> VLAN 1317 — CP Song Sang (005260767MEN).</div></div>
+      <div class="section-card">
+        <div class="card-header"><h3>📍 Tổng quan các dải IP</h3><button class="btn-reload" onclick="loadAllData()">🔄 Tải lại</button></div>
+        <div class="table-wrap">
+          <table class="ip-table">
+            <tr><th>Dải IP Public</th><th>Vị trí</th><th>IDC</th><th>Tổng IP</th><th>Đã dùng</th><th>Còn trống</th><th>Trạng thái</th></tr>
+            <tr><td style="font-family:monospace;font-weight:700;color:#1a5fa8">113.191.41.0/24</td><td>57A Huỳnh Thúc Kháng</td><td>—</td><td>256</td><td id="sum-113-191-41">—</td><td id="free-113-191-41">—</td><td><span class="tag t-green">● Active</span></td></tr>
+            <tr><td style="font-family:monospace;font-weight:700;color:#1a5fa8">123.29.67.0/24</td><td>97 Nguyễn Chí Thanh</td><td>—</td><td>256</td><td id="sum-123-29-67">—</td><td id="free-123-29-67">—</td><td><span class="tag t-green">● Active</span></td></tr>
+            <tr><td style="font-family:monospace;font-weight:700;color:#1a5fa8">14.225.101.0/24</td><td>—</td><td>IDC Hòa Lạc</td><td>256</td><td id="sum-14-225-101">—</td><td id="free-14-225-101">—</td><td><span class="tag t-green">● Active</span></td></tr>
+            <tr><td style="font-family:monospace;font-weight:700;color:#1a5fa8">123.31.36.0/24</td><td>—</td><td>IDC Nam Thăng Long</td><td>256</td><td id="sum-123-31-36">—</td><td id="free-123-31-36">—</td><td><span class="tag t-green">● Active</span></td></tr>
+            <tr><td style="font-family:monospace;font-weight:700;color:#1a5fa8">123.31.37.0/24</td><td>—</td><td>IDC Nam Thăng Long</td><td>256</td><td id="sum-123-31-37">—</td><td id="free-123-31-37">—</td><td><span class="tag t-green">● Active</span></td></tr>
+            <tr><td style="font-family:monospace;font-weight:700;color:#1a5fa8">14.225.61.0/24</td><td>—</td><td>IDC Nam Thăng Long</td><td>256</td><td id="sum-14-225-61">—</td><td id="free-14-225-61">—</td><td><span class="tag t-green">● Active</span></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALERTS -->
+    <div id="page-alerts" class="page">
+      <div class="section-card">
+        <div class="card-header"><h3>🔴 Sự cố đang mở</h3><span class="badge badge-red">2</span></div>
+        <div class="table-wrap">
+          <table class="ip-table">
+            <tr><th>Mức độ</th><th>VLAN</th><th>Đơn vị</th><th>Mã HĐ</th><th>Vấn đề</th><th>Biện pháp</th><th>Trạng thái</th></tr>
+            <tr><td><span class="tag t-red">🔴 Critical</span></td><td>VLAN 1317</td><td>Cty CP Giải Pháp Mạng Doanh Nghiệp VN</td><td>005096327MEN</td><td>Loop mạng</td><td>Disable ae55.8129 & ae55.8214</td><td><span class="tag t-orange">Đang xử lý</span></td></tr>
+            <tr><td><span class="tag t-orange">🟠 Warning</span></td><td>VLAN 1317</td><td>CP Song Sang</td><td>005260767MEN</td><td>Packet Loss bất thường</td><td>Đang điều tra</td><td><span class="tag t-orange">Đang xử lý</span></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CATALOG -->
+    <div id="page-catalog" class="page">
+      <div class="alert alert-info"><span>ℹ️</span><div>Thay đổi danh mục sẽ được <strong>lưu ngay lên Google Sheets</strong> và đồng bộ cho tất cả người dùng.</div></div>
+      <div class="catalog-grid">
+        <div class="catalog-block">
+          <div class="catalog-block-header" style="background:#eaf4fb;border-bottom:2px solid #2980d9;">
+            <h4 style="color:#1a5fa8;">🏢 Đơn vị quản lý <span class="badge-count" id="cnt-unit">0</span></h4>
+          </div>
+          <div class="catalog-list" id="list-unit"></div>
+          <div class="add-form">
+            <input type="text" id="add-unit-name" placeholder="Tên đơn vị" style="flex:2;">
+            <input type="text" id="add-unit-desc" placeholder="Mô tả" style="flex:2;">
+            <div class="color-options" id="color-unit"></div>
+            <button class="btn-add" onclick="CATALOG_UI.addItem('unit')">+ Thêm</button>
+          </div>
+        </div>
+        <div class="catalog-block">
+          <div class="catalog-block-header" style="background:#fef9e7;border-bottom:2px solid #f39c12;">
+            <h4 style="color:#d35400;">🔀 Loại NAT <span class="badge-count" id="cnt-nat">0</span></h4>
+          </div>
+          <div class="catalog-list" id="list-nat"></div>
+          <div class="add-form">
+            <input type="text" id="add-nat-name" placeholder="Tên loại NAT" style="flex:2;">
+            <input type="text" id="add-nat-desc" placeholder="Mô tả" style="flex:2;">
+            <div class="color-options" id="color-nat"></div>
+            <button class="btn-add" onclick="CATALOG_UI.addItem('nat')">+ Thêm</button>
+          </div>
+        </div>
+        <div class="catalog-block">
+          <div class="catalog-block-header" style="background:#eafaf1;border-bottom:2px solid #27ae60;">
+            <h4 style="color:#1e8449;">🔵 Trạng thái <span class="badge-count" id="cnt-status">0</span></h4>
+          </div>
+          <div class="catalog-list" id="list-status"></div>
+          <div class="add-form">
+            <input type="text" id="add-status-name" placeholder="Tên trạng thái" style="flex:2;">
+            <input type="text" id="add-status-desc" placeholder="Mô tả" style="flex:2;">
+            <div class="color-options" id="color-status"></div>
+            <button class="btn-add" onclick="CATALOG_UI.addItem('status')">+ Thêm</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- IP RANGE -->
+    <div id="page-range" class="page">
+      <div id="range-loc-header" class="loc-header"></div>
+      <div class="section-card">
+        <div class="card-header">
+          <h3 id="range-title">📋 Danh sách IP</h3>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="unsaved-badge" id="unsaved-badge">● Chưa lưu</span>
+            <div class="legend">
+              <span><span class="status-dot dot-used"></span>Đã dùng</span>
+              <span><span class="status-dot dot-reserved"></span>Reserved</span>
+              <span><span class="status-dot dot-free"></span>Trống</span>
+            </div>
+            <span class="badge" id="range-badge-used">0 đã dùng</span>
+            <span class="badge badge-orange" id="range-badge-free">0 trống</span>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <button class="filter-btn active" onclick="filterTable('all',this)">Tất cả</button>
+          <button class="filter-btn" onclick="filterTable('used',this)">✅ Đã dùng</button>
+          <button class="filter-btn" onclick="filterTable('free',this)">⬜ Còn trống</button>
+          <button class="filter-btn" onclick="filterTable('reserved',this)">🔒 Reserved</button>
+          <input class="filter-search" type="text" placeholder="🔍 Tìm trong dải này..." oninput="filterSearch(this.value)">
+          <button class="btn-reload" onclick="reloadRange(STATE.currentRange)">🔄 Tải lại</button>
+          <button class="btn-save" onclick="saveRange(STATE.currentRange)">💾 Lưu lên Sheets</button>
+          <button class="btn-export" onclick="exportCSV()">📥 Xuất CSV</button>
+        </div>
+        <div class="table-wrap" style="max-height:calc(100vh - 295px);overflow-y:auto;">
+          <table class="ip-table">
+            <thead>
+              <tr>
+                <th style="width:36px">#</th>
+                <th style="width:138px">IP Public</th>
+                <th style="width:170px">Vị trí</th>
+                <th style="width:140px">IP Local</th>
+                <th style="width:150px">Đơn vị quản lý</th>
+                <th style="width:148px">Loại NAT</th>
+                <th style="min-width:160px">Dịch vụ</th>
+                <th style="width:135px">Trạng thái</th>
+                <th style="min-width:160px">Ghi chú</th>
+              </tr>
+            </thead>
+            <tbody id="ip-range-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <h3 id="modal-title">✏️ Chỉnh sửa</h3>
+    <div class="modal-field"><label>Tên</label><input type="text" id="modal-name"></div>
+    <div class="modal-field"><label>Mô tả</label><input type="text" id="modal-desc"></div>
+    <div class="modal-field"><label>Màu sắc</label><div class="color-options" id="modal-colors"></div></div>
+    <input type="hidden" id="modal-type">
+    <input type="hidden" id="modal-idx">
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="CATALOG_UI.closeModal()">Hủy</button>
+      <button class="btn-primary"   onclick="CATALOG_UI.saveModal()">💾 Lưu</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loading-overlay">
+  <div class="spinner"></div>
+  <div class="loading-text">Đang xử lý...</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- SCRIPTS — thứ tự quan trọng -->
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
